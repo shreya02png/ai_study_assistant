@@ -1,0 +1,30 @@
+# ============================================================
+# requirements.txt — Install all dependencies with:
+# pip install -r requirements.txt
+# ============================================================
+
+fastapi==0.111.0
+uvicorn==0.30.1
+python-multipart==0.0.9          # for file upload support in FastAPI
+
+# Database
+sqlalchemy==2.0.30
+psycopg2-binary==2.9.9           # PostgreSQL driver
+pydantic-settings==2.2.1         # for reading .env config
+
+# Authentication
+python-jose[cryptography]==3.3.0 # JWT
+passlib[bcrypt]==1.7.4           # password hashing
+
+# PDF reading
+pymupdf==1.24.3                  # fitz — extract text from PDFs
+
+# Embeddings + Vector Search
+sentence-transformers==3.0.0     # local embedding model
+faiss-cpu==1.8.0                 # vector similarity search
+
+# Gemini AI
+google-generativeai==0.7.0
+
+# Utilities
+numpy==1.26.4

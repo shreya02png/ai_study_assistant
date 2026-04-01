@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Study Assistant — Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f3ee;
+      --card: #ffffff;
+      --primary: #2d6a4f;
+      --primary-light: #52b788;
+      --accent: #f4a261;
+      --text: #1a1a2e;
+      --muted: #6c757d;
+      --border: #e0ddd5;
+      --error: #e63946;
+      --success: #2d6a4f;
+      --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background-image: radial-gradient(circle at 20% 20%, rgba(82,183,136,0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(244,162,97,0.08) 0%, transparent 50%);
+    }
+
+    .container {
+      display: flex;
+      width: 100%;
+      max-width: 960px;
+      min-height: 560px;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow), 0 1px 0 rgba(255,255,255,0.8) inset;
+    }
+
+    /* Left Panel */
+    .left-panel {
+      flex: 1;
+      background: var(--primary);
+      padding: 52px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-image: radial-gradient(circle at 80% 10%, rgba(255,255,255,0.07) 0%, transparent 60%),
+                        radial-gradient(circle at 10% 90%, rgba(255,255,255,0.05) 0%, transparent 50%);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .brand-name {
+      font-family: 'DM Serif Display', serif;
+      color: #fff;
+      font-size: 20px;
+      letter-spacing: -0.3px;
+    }
+
+    .left-content h1 {
+      font-family: 'DM Serif Display', serif;
+      color: #fff;
+      font-size: 36px;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      letter-spacing: -0.5px;
+    }
+
+    .left-content p {
+      color: rgba(255,255,255,0.7);
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 36px;
+    }
+
+    .features {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .feature {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: rgba(255,255,255,0.85);
+      font-size: 14px;
+    }
+
+    .feature-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--accent);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .left-footer {
+      color: rgba(255,255,255,0.4);
+      font-size: 12px;
+    }
+
+    /* Right Panel */
+    .right-panel {
+      flex: 1;
+      background: var(--card);
+      padding: 52px 44px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--bg);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 36px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .form { display: none; flex-direction: column; gap: 18px; }
+    .form.active { display: flex; animation: fadeIn 0.3s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 26px;
+      color: var(--text);
+      letter-spacing: -0.3px;
+      margin-bottom: 4px;
+    }
+
+    .form-subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+
+    label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    input {
+      padding: 12px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(82,183,136,0.12);
+    }
+
+    input::placeholder { color: #bbb; }
+
+    .btn {
+      padding: 13px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+      margin-top: 4px;
+    }
+
+    .btn:hover { background: #245c43; }
+    .btn:active { transform: scale(0.99); }
+    .btn:disabled { background: #a8c5b5; cursor: not-allowed; }
+
+    .message {
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+    }
+
+    .message.error   { background: #fef2f2; color: var(--error); border: 1px solid #fecaca; display: block; }
+    .message.success { background: #f0fdf4; color: var(--success); border: 1px solid #bbf7d0; display: block; }
+
+    @media (max-width: 680px) {
+      .left-panel { display: none; }
+      .container  { max-width: 440px; }
+      .right-panel { padding: 40px 28px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Left Panel -->
+  <div class="left-panel">
+    <div class="brand">
+      <div class="brand-icon">📚</div>
+      <span class="brand-name">StudyAI</span>
+    </div>
+
+    <div class="left-content">
+      <h1>Learn smarter, not harder.</h1>
+      <p>Upload your notes and get instant answers, summaries, and quizzes — powered by AI.</p>
+      <div class="features">
+        <div class="feature"><span class="feature-dot"></span> Ask questions from your own notes</div>
+        <div class="feature"><span class="feature-dot"></span> Auto-summarize any chapter</div>
+        <div class="feature"><span class="feature-dot"></span> Generate quiz in seconds</div>
+        <div class="feature"><span class="feature-dot"></span> Track your study history</div>
+      </div>
+    </div>
+
+    <div class="left-footer">StudyAI v1.O</div>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="right-panel">
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('login')">Login</button>
+      <button class="tab" onclick="switchTab('signup')">Sign Up</button>
+    </div>
+
+    <!-- Message Box -->
+    <div class="message" id="message"></div>
+
+    <!-- Login Form -->
+    <form class="form active" id="loginForm" onsubmit="handleLogin(event)">
+      <div>
+        <div class="form-title">Welcome back</div>
+        <div class="form-subtitle">Login to continue studying</div>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="loginEmail" placeholder="you@example.com" required />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="loginPassword" placeholder="••••••••" required />
+      </div>
+      <button class="btn" type="submit" id="loginBtn">Login</button>
+    </form>
+
+    <!-- Signup Form -->
+    <form class="form" id="signupForm" onsubmit="handleSignup(event)">
+      <div>
+        <div class="form-title">Create account</div>
+        <div class="form-subtitle">Start your AI study journey</div>
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="signupEmail" placeholder="you@example.com" required />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="signupPassword" placeholder="Min. 6 characters" required />
+      </div>
+      <button class="btn" type="submit" id="signupBtn">Create Account</button>
+    </form>
+
+  </div>
+</div>
+
+<script>
+  // ============================================================
+  // Change this to your FastAPI server URL
+  // ============================================================
+  const API = "http://localhost:8000";
+
+  // Switch between Login and Signup tabs
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach((t, i) => {
+      t.classList.toggle('active', (tab === 'login' && i === 0) || (tab === 'signup' && i === 1));
+    });
+    document.getElementById('loginForm').classList.toggle('active', tab === 'login');
+    document.getElementById('signupForm').classList.toggle('active', tab === 'signup');
+    clearMessage();
+  }
+
+  // Show success or error message
+  function showMessage(text, type) {
+    const el = document.getElementById('message');
+    el.textContent = text;
+    el.className = `message ${type}`;
+  }
+
+  function clearMessage() {
+    const el = document.getElementById('message');
+    el.className = 'message';
+    el.textContent = '';
+  }
+
+  // ============================================================
+  // LOGIN — calls POST /auth/login, saves JWT token
+  // ============================================================
+  async function handleLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true;
+    btn.textContent = 'Logging in...';
+    clearMessage();
+
+    const email    = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+
+    try {
+      // FastAPI login expects form data (not JSON)
+      const formData = new URLSearchParams();
+      formData.append('username', email);
+      formData.append('password', password);
+
+      const res = await fetch(`${API}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: formData
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.detail || 'Login failed');
+
+      // Save token to localStorage — used in all future requests
+      localStorage.setItem('token', data.access_token);
+
+      showMessage('Login successful! Redirecting...', 'success');
+
+      // Redirect to dashboard after 1 second
+      setTimeout(() => window.location.href = 'dashboard.html', 1000);
+
+    } catch (err) {
+      showMessage(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Login';
+    }
+  }
+
+  // ============================================================
+  // SIGNUP — calls POST /auth/signup, then auto-switches to login
+  // ============================================================
+  async function handleSignup(e) {
+    e.preventDefault();
+    const btn = document.getElementById('signupBtn');
+    btn.disabled = true;
+    btn.textContent = 'Creating account...';
+    clearMessage();
+
+    const email    = document.getElementById('signupEmail').value;
+    const password = document.getElementById('signupPassword').value;
+
+    try {
+      const res = await fetch(`${API}/auth/signup`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.detail || 'Signup failed');
+
+      showMessage('Account created! Please login.', 'success');
+
+      // Auto switch to login tab after success
+      setTimeout(() => switchTab('login'), 1500);
+
+    } catch (err) {
+      showMessage(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Create Account';
+    }
+  }
+
+  // If already logged in, go straight to dashboard
+  if (localStorage.getItem('token')) {
+    window.location.href = 'dashboard.html';
+  }
+</script>
+
+</body>
+</html>

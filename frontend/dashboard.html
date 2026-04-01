@@ -1,0 +1,545 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Study Assistant — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+    :root {
+      --bg: #f5f3ee;
+      --card: #ffffff;
+      --primary: #2d6a4f;
+      --primary-light: #52b788;
+      --accent: #f4a261;
+      --text: #1a1a2e;
+      --muted: #6c757d;
+      --border: #e0ddd5;
+      --error: #e63946;
+      --success: #2d6a4f;
+      --shadow: 0 4px 24px rgba(0,0,0,0.07);
+    }
+ 
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--bg);
+      min-height: 100vh;
+      background-image: radial-gradient(circle at 20% 20%, rgba(82,183,136,0.06) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(244,162,97,0.06) 0%, transparent 50%);
+    }
+ 
+    /* ── Navbar ── */
+    nav {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 40px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+ 
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'DM Serif Display', serif;
+      font-size: 20px;
+      color: var(--primary);
+      text-decoration: none;
+    }
+ 
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+ 
+    .nav-link {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+ 
+    .nav-link:hover { background: var(--bg); color: var(--text); }
+    .nav-link.active { background: var(--bg); color: var(--primary); font-weight: 600; }
+ 
+    .logout-btn {
+      padding: 8px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      background: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+ 
+    .logout-btn:hover { border-color: var(--error); color: var(--error); }
+ 
+    /* ── Main Layout ── */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+ 
+    .page-header {
+      margin-bottom: 32px;
+    }
+ 
+    .page-header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 32px;
+      color: var(--text);
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+ 
+    .page-header p {
+      color: var(--muted);
+      font-size: 15px;
+    }
+ 
+    /* ── Upload Card ── */
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 28px;
+    }
+ 
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+ 
+    /* Drop Zone */
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 40px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: var(--bg);
+      position: relative;
+    }
+ 
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--primary-light);
+      background: rgba(82,183,136,0.04);
+    }
+ 
+    .drop-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+ 
+    .drop-icon { font-size: 36px; margin-bottom: 12px; }
+ 
+    .drop-text {
+      font-size: 15px;
+      color: var(--text);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+ 
+    .drop-subtext { font-size: 13px; color: var(--muted); }
+ 
+    .selected-file {
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: rgba(45,106,79,0.07);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--primary);
+      font-weight: 500;
+      display: none;
+    }
+ 
+    .upload-btn {
+      margin-top: 16px;
+      padding: 12px 28px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      display: none;
+    }
+ 
+    .upload-btn:hover { background: #245c43; }
+    .upload-btn:disabled { background: #a8c5b5; cursor: not-allowed; }
+ 
+    /* Progress Bar */
+    .progress-wrap {
+      margin-top: 16px;
+      display: none;
+    }
+ 
+    .progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+ 
+    .progress-fill {
+      height: 100%;
+      background: var(--primary-light);
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+ 
+    .progress-text {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+ 
+    /* Message */
+    .message {
+      padding: 11px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 14px;
+      display: none;
+    }
+ 
+    .message.error   { background: #fef2f2; color: var(--error); border: 1px solid #fecaca; display: block; }
+    .message.success { background: #f0fdf4; color: var(--success); border: 1px solid #bbf7d0; display: block; }
+ 
+    /* ── Files List ── */
+    .files-list { display: flex; flex-direction: column; gap: 12px; }
+ 
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      transition: border-color 0.2s;
+    }
+ 
+    .file-item:hover { border-color: var(--primary-light); }
+ 
+    .file-icon {
+      width: 40px;
+      height: 40px;
+      background: rgba(45,106,79,0.1);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+ 
+    .file-info { flex: 1; }
+ 
+    .file-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+ 
+    .file-date { font-size: 12px; color: var(--muted); }
+ 
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+ 
+    .empty-state div { font-size: 36px; margin-bottom: 10px; }
+    .empty-state p { font-size: 14px; }
+ 
+    .loading { text-align: center; padding: 24px; color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+ 
+<!-- Navbar -->
+<nav>
+  <a href="dashboard.html" class="brand">📚 StudyAI</a>
+  <div class="nav-links">
+    <a href="dashboard.html" class="nav-link">Dashboard</a>
+<a href="ask.html" class="nav-link">Ask AI</a>
+<a href="history.html" class="nav-link">History</a>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</nav>
+ 
+<!-- Main -->
+<main>
+  <div class="page-header">
+    <h1>Dashboard</h1>
+    <p>Upload your notes and start asking questions.</p>
+  </div>
+ 
+  <!-- Upload Card -->
+  <div class="card">
+    <div class="card-title">📤 Upload Study Material</div>
+ 
+    <div class="drop-zone" id="dropZone">
+      <input type="file" id="fileInput" accept=".pdf,.txt" onchange="onFileSelect(this)" />
+      <div class="drop-icon">📄</div>
+      <div class="drop-text">Click to upload or drag & drop</div>
+      <div class="drop-subtext">Supports PDF and .txt files</div>
+    </div>
+ 
+    <div class="selected-file" id="selectedFile"></div>
+ 
+    <button class="upload-btn" id="uploadBtn" onclick="uploadFile()">Upload & Process</button>
+ 
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-text" id="progressText">Processing...</div>
+    </div>
+ 
+    <div class="message" id="uploadMessage"></div>
+  </div>
+ 
+  <!-- My Files Card -->
+  <div class="card">
+    <div class="card-title">🗂️ My Uploaded Files</div>
+    <div class="files-list" id="filesList">
+      <div class="loading">Loading your files...</div>
+    </div>
+  </div>
+</main>
+ 
+<script>
+  // ============================================================
+  const API = "http://localhost:8000";
+  // ============================================================
+ 
+  // Get token — redirect to login if not found
+  function getToken() {
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = 'index.html';
+    return token;
+  }
+ 
+  // Logout
+  function logout() {
+    localStorage.removeItem('token');
+    window.location.href = 'index.html';
+  }
+ 
+  // Show message under upload box
+  function showMessage(text, type) {
+    const el = document.getElementById('uploadMessage');
+    el.textContent = text;
+    el.className = `message ${type}`;
+  }
+ 
+  // When user selects a file
+  function onFileSelect(input) {
+    const file = input.files[0];
+    if (!file) return;
+ 
+    // Show selected file name
+    const sf = document.getElementById('selectedFile');
+    sf.textContent = `Selected: ${file.name}`;
+    sf.style.display = 'block';
+ 
+    // Show upload button
+    document.getElementById('uploadBtn').style.display = 'inline-block';
+    document.getElementById('uploadMessage').className = 'message';
+  }
+ 
+  // Drag & Drop styling
+  const dropZone = document.getElementById('dropZone');
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file) {
+      document.getElementById('fileInput').files = e.dataTransfer.files;
+      onFileSelect(document.getElementById('fileInput'));
+    }
+  });
+ 
+  // ============================================================
+  // UPLOAD FILE — calls POST /files/upload
+  // ============================================================
+  async function uploadFile() {
+    const fileInput = document.getElementById('fileInput');
+    const file = fileInput.files[0];
+    if (!file) return;
+ 
+    const btn = document.getElementById('uploadBtn');
+    btn.disabled = true;
+    btn.textContent = 'Uploading...';
+ 
+    // Show progress bar
+    const progressWrap = document.getElementById('progressWrap');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    progressWrap.style.display = 'block';
+    progressFill.style.width = '30%';
+    progressText.textContent = 'Uploading file...';
+ 
+    const formData = new FormData();
+    formData.append('file', file);
+ 
+    try {
+      progressFill.style.width = '60%';
+      progressText.textContent = 'Extracting text and creating embeddings...';
+ 
+      const res = await fetch(`${API}/files/upload`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${getToken()}` },
+        body: formData
+      });
+ 
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Upload failed');
+ 
+      progressFill.style.width = '100%';
+      progressText.textContent = 'Done!';
+ 
+      showMessage(`✅ "${file.name}" uploaded successfully! ${data.characters_extracted} characters processed.`, 'success');
+ 
+      // Reset form
+      fileInput.value = '';
+      document.getElementById('selectedFile').style.display = 'none';
+      btn.style.display = 'none';
+ 
+      // Reload files list
+      setTimeout(() => {
+        progressWrap.style.display = 'none';
+        progressFill.style.width = '0%';
+        loadFiles();
+      }, 1000);
+ 
+    } catch (err) {
+      showMessage(err.message, 'error');
+      progressWrap.style.display = 'none';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Upload & Process';
+    }
+  }
+ 
+  // ============================================================
+  // LOAD FILES — calls GET /files/my-files
+  // ============================================================
+  async function loadFiles() {
+    const list = document.getElementById('filesList');
+    list.innerHTML = '<div class="loading">Loading your files...</div>';
+ 
+    try {
+      const res = await fetch(`${API}/files/my-files`, {
+        headers: { 'Authorization': `Bearer ${getToken()}` }
+      });
+ 
+      const files = await res.json();
+ 
+      if (!files.length) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div>📭</div>
+            <p>No files uploaded yet. Upload your first study material above!</p>
+          </div>`;
+        return;
+      }
+ 
+      // Render each file
+      list.innerHTML = files.map(f => `
+  <div class="file-item" id="file-${f.id}">
+    <div class="file-icon">${f.filename.endsWith('.pdf') ? '📕' : '📄'}</div>
+    <div class="file-info">
+      <div class="file-name">${f.filename}</div>
+      <div class="file-date">Uploaded on ${new Date(f.uploaded_at).toLocaleDateString('en-IN', { day:'numeric', month:'short', year:'numeric' })}</div>
+    </div>
+    <button onclick="deleteFile(${f.id}, '${f.filename}')" style="
+      padding: 7px 14px;
+      background: #fff;
+      border: 1.5px solid #e0ddd5;
+      border-radius: 8px;
+      color: #e63946;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: DM Sans, sans-serif;
+      transition: all 0.2s;
+    " onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background='#fff'">
+      🗑️ Delete
+    </button>
+  </div>
+`).join('');
+ 
+    } catch (err) {
+      list.innerHTML = '<div class="loading">Failed to load files.</div>';
+    }
+  }
+ 
+  // Load files on page load
+  getToken();
+  loadFiles();
+
+  async function deleteFile(fileId, filename) {
+  // Ask user to confirm before deleting
+  if (!confirm(`Are you sure you want to delete "${filename}"?`)) return;
+
+  try {
+    const res = await fetch(`${API}/files/delete/${fileId}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${getToken()}` }
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Delete failed');
+
+    // Remove file item from UI without reloading page
+    document.getElementById(`file-${fileId}`).remove();
+
+    alert(`✅ ${filename} deleted successfully!`);
+
+  } catch (err) {
+    alert(`❌ Error: ${err.message}`);
+  }
+}
+</script>
+ 
+</body>
+</html>
+ 

@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Study Assistant — Ask AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f3ee;
+      --card: #ffffff;
+      --primary: #2d6a4f;
+      --primary-light: #52b788;
+      --accent: #f4a261;
+      --text: #1a1a2e;
+      --muted: #6c757d;
+      --border: #e0ddd5;
+      --error: #e63946;
+      --success: #2d6a4f;
+      --shadow: 0 4px 24px rgba(0,0,0,0.07);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--bg);
+      min-height: 100vh;
+      background-image: radial-gradient(circle at 20% 20%, rgba(82,183,136,0.06) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(244,162,97,0.06) 0%, transparent 50%);
+    }
+
+    /* ── Navbar ── */
+    nav {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 40px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'DM Serif Display', serif;
+      font-size: 20px;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-link {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .nav-link:hover { background: var(--bg); color: var(--text); }
+    .nav-link.active { background: var(--bg); color: var(--primary); font-weight: 600; }
+
+    .logout-btn {
+      padding: 8px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      background: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .logout-btn:hover { border-color: var(--error); color: var(--error); }
+
+    /* ── Layout ── */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    .page-header { margin-bottom: 32px; }
+
+    .page-header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 32px;
+      color: var(--text);
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    .page-header p { color: var(--muted); font-size: 15px; }
+
+    /* ── Feature Tabs ── */
+    .feature-tabs {
+      display: flex;
+      gap: 4px;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 6px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .feature-tab {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .feature-tab.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(45,106,79,0.3);
+    }
+
+    /* ── Card ── */
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; animation: fadeIn 0.3s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── Inputs ── */
+    textarea {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: var(--bg);
+      line-height: 1.6;
+    }
+
+    textarea:focus {
+      border-color: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(82,183,136,0.12);
+      background: #fff;
+    }
+
+    textarea::placeholder { color: #bbb; }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      margin-top: 14px;
+    }
+
+    .btn {
+      padding: 12px 24px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .btn:hover { background: #245c43; }
+    .btn:active { transform: scale(0.99); }
+    .btn:disabled { background: #a8c5b5; cursor: not-allowed; }
+
+    /* Quiz count selector */
+    .quiz-options {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      margin-bottom: 4px;
+    }
+
+    .quiz-options label { font-size: 13px; font-weight: 500; color: var(--text); }
+
+    select {
+      padding: 9px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* ── Answer Box ── */
+    .answer-box {
+      margin-top: 24px;
+      display: none;
+    }
+
+    .answer-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .answer-content {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 22px;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.8;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .answer-meta {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Typing animation */
+    .typing {
+      display: inline-block;
+      padding: 20px;
+      text-align: center;
+      width: 100%;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .dot-flashing {
+      display: inline-flex;
+      gap: 5px;
+      margin-left: 6px;
+    }
+
+    .dot-flashing span {
+      width: 6px;
+      height: 6px;
+      background: var(--primary-light);
+      border-radius: 50%;
+      animation: dotBounce 1.2s infinite;
+    }
+
+    .dot-flashing span:nth-child(2) { animation-delay: 0.2s; }
+    .dot-flashing span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes dotBounce {
+      0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+      40% { transform: scale(1.2); opacity: 1; }
+    }
+
+    /* Error */
+    .error-msg {
+      padding: 11px 14px;
+      background: #fef2f2;
+      color: var(--error);
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 14px;
+      display: none;
+    }
+
+    /* Copy button */
+    .copy-btn {
+      padding: 6px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--muted);
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-left: auto;
+    }
+
+    .copy-btn:hover { border-color: var(--primary); color: var(--primary); }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav>
+  <a href="dashboard.html" class="brand">📚 StudyAI</a>
+  <div class="nav-links">
+    <a href="dashboard.html" class="nav-link">Dashboard</a>
+    <a href="ask.html" class="nav-link">Ask AI</a>
+    <a href="history.html" class="nav-link">History</a>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Ask AI</h1>
+    <p>Ask questions, summarize notes, or generate a quiz — all from your uploaded material.</p>
+  </div>
+
+  <!-- Feature Tabs -->
+  <div class="feature-tabs">
+    <button class="feature-tab active" onclick="switchFeature('ask')">💬 Ask a Question</button>
+    <button class="feature-tab" onclick="switchFeature('summarize')">📝 Summarize</button>
+    <button class="feature-tab" onclick="switchFeature('quiz')">🎯 Generate Quiz</button>
+  </div>
+
+  <!-- ── ASK A QUESTION ── -->
+  <div class="section active" id="askSection">
+    <div class="card">
+      <textarea id="questionInput" rows="3" placeholder="e.g. What is Newton's first law of motion?"></textarea>
+      <div class="input-row">
+        <button class="btn" onclick="askQuestion()">Ask AI →</button>
+      </div>
+      <div class="error-msg" id="askError"></div>
+      <div class="answer-box" id="askAnswer">
+        <div class="answer-label" style="justify-content: space-between;">
+          <span>✦ AI Answer</span>
+          <button class="copy-btn" onclick="copyText('askContent')">Copy</button>
+        </div>
+        <div class="answer-content" id="askContent"></div>
+        <div class="answer-meta" id="askMeta"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SUMMARIZE ── -->
+  <div class="section" id="summarizeSection">
+    <div class="card">
+      <textarea id="summarizeInput" rows="8" placeholder="Paste the notes or chapter text you want to summarize here..."></textarea>
+      <div class="input-row">
+        <button class="btn" onclick="summarize()">Summarize →</button>
+      </div>
+      <div class="error-msg" id="summarizeError"></div>
+      <div class="answer-box" id="summarizeAnswer">
+        <div class="answer-label" style="justify-content: space-between;">
+          <span>✦ Summary</span>
+          <button class="copy-btn" onclick="copyText('summarizeContent')">Copy</button>
+        </div>
+        <div class="answer-content" id="summarizeContent"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── QUIZ ── -->
+  <div class="section" id="quizSection">
+    <div class="card">
+      <textarea id="quizInput" rows="8" placeholder="Paste the notes or chapter text to generate quiz questions from..."></textarea>
+      <div class="quiz-options">
+        <label>Number of questions:</label>
+        <select id="quizCount">
+          <option value="3">3</option>
+          <option value="5" selected>5</option>
+          <option value="7">7</option>
+          <option value="10">10</option>
+        </select>
+      </div>
+      <div class="input-row">
+        <button class="btn" onclick="generateQuiz()">Generate Quiz →</button>
+      </div>
+      <div class="error-msg" id="quizError"></div>
+      <div class="answer-box" id="quizAnswer">
+        <div class="answer-label" style="justify-content: space-between;">
+          <span>✦ Quiz Questions</span>
+          <button class="copy-btn" onclick="copyText('quizContent')">Copy</button>
+        </div>
+        <div class="answer-content" id="quizContent"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const API = "http://localhost:8000";
+
+  function getToken() {
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = 'index.html';
+    return token;
+  }
+
+  function logout() {
+    localStorage.removeItem('token');
+    window.location.href = 'index.html';
+  }
+
+  // Switch between Ask / Summarize / Quiz tabs
+  function switchFeature(tab) {
+    const tabs = ['ask', 'summarize', 'quiz'];
+    document.querySelectorAll('.feature-tab').forEach((t, i) => {
+      t.classList.toggle('active', tabs[i] === tab);
+    });
+    tabs.forEach(t => {
+      document.getElementById(`${t}Section`).classList.toggle('active', t === tab);
+    });
+  }
+
+  // Show loading animation inside answer box
+  function showLoading(answerId, contentId) {
+    const box = document.getElementById(answerId);
+    const content = document.getElementById(contentId);
+    box.style.display = 'block';
+    content.innerHTML = `<div class="typing">AI is thinking <div class="dot-flashing"><span></span><span></span><span></span></div></div>`;
+  }
+
+  // Show error message
+  function showError(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  function hideError(id) {
+    document.getElementById(id).style.display = 'none';
+  }
+
+  // Copy text to clipboard
+  function copyText(id) {
+    const text = document.getElementById(id).innerText;
+    navigator.clipboard.writeText(text).then(() => alert('Copied to clipboard!'));
+  }
+
+  // ASK QUESTION — POST /query/ask (RAG pipeline)
+
+  async function askQuestion() {
+    const question = document.getElementById('questionInput').value.trim();
+    if (!question) return;
+
+    hideError('askError');
+    showLoading('askAnswer', 'askContent');
+
+    const btn = event.target;
+    btn.disabled = true;
+    btn.textContent = 'Thinking...';
+
+    try {
+      const res = await fetch(`${API}/query/ask`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${getToken()}`
+        },
+        body: JSON.stringify({ question })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Something went wrong');
+
+      document.getElementById('askContent').textContent = data.answer;
+      document.getElementById('askMeta').textContent = `Based on ${data.sources_used} relevant chunk(s) from your notes.`;
+
+    } catch (err) {
+      document.getElementById('askAnswer').style.display = 'none';
+      showError('askError', err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Ask AI →';
+    }
+  }
+
+  // Allow Enter key to submit question
+  document.getElementById('questionInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      askQuestion();
+    }
+  });
+
+  // SUMMARIZE — POST /query/summarize
+
+  async function summarize() {
+    const text = document.getElementById('summarizeInput').value.trim();
+    if (!text) return;
+
+    hideError('summarizeError');
+    showLoading('summarizeAnswer', 'summarizeContent');
+
+    const btn = event.target;
+    btn.disabled = true;
+    btn.textContent = 'Summarizing...';
+
+    try {
+      const res = await fetch(`${API}/query/summarize`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${getToken()}`
+        },
+        body: JSON.stringify({ text })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Something went wrong');
+
+      document.getElementById('summarizeContent').textContent = data.summary;
+
+    } catch (err) {
+      document.getElementById('summarizeAnswer').style.display = 'none';
+      showError('summarizeError', err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Summarize →';
+    }
+  }
+
+
+  // GENERATE QUIZ — POST /query/quiz
+
+  async function generateQuiz() {
+    const text = document.getElementById('quizInput').value.trim();
+    const num_questions = parseInt(document.getElementById('quizCount').value);
+    if (!text) return;
+
+    hideError('quizError');
+    showLoading('quizAnswer', 'quizContent');
+
+    const btn = event.target;
+    btn.disabled = true;
+    btn.textContent = 'Generating...';
+
+    try {
+      const res = await fetch(`${API}/query/quiz`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${getToken()}`
+        },
+        body: JSON.stringify({ text, num_questions })
+      });
+
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || 'Something went wrong');
+
+      document.getElementById('quizContent').textContent = data.quiz;
+
+    } catch (err) {
+      document.getElementById('quizAnswer').style.display = 'none';
+      showError('quizError', err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Generate Quiz →';
+    }
+  }
+
+  // Check login on load
+  getToken();
+</script>
+
+</body>
+</html>

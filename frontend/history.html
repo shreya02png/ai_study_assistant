@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Study Assistant — History</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f3ee;
+      --card: #ffffff;
+      --primary: #2d6a4f;
+      --primary-light: #52b788;
+      --accent: #f4a261;
+      --text: #1a1a2e;
+      --muted: #6c757d;
+      --border: #e0ddd5;
+      --error: #e63946;
+      --shadow: 0 4px 24px rgba(0,0,0,0.07);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background-color: var(--bg);
+      min-height: 100vh;
+      background-image: radial-gradient(circle at 20% 20%, rgba(82,183,136,0.06) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(244,162,97,0.06) 0%, transparent 50%);
+    }
+
+    /* ── Navbar ── */
+    nav {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 0 40px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'DM Serif Display', serif;
+      font-size: 20px;
+      color: var(--primary);
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-link {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+
+    .nav-link:hover { background: var(--bg); color: var(--text); }
+    .nav-link.active { background: var(--bg); color: var(--primary); font-weight: 600; }
+
+    .logout-btn {
+      padding: 8px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      background: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .logout-btn:hover { border-color: var(--error); color: var(--error); }
+
+    /* ── Layout ── */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 24px;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .page-header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 32px;
+      color: var(--text);
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    .page-header p { color: var(--muted); font-size: 15px; }
+
+    .badge {
+      background: var(--primary);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* ── History Items ── */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .history-item {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px 28px;
+      box-shadow: var(--shadow);
+      border-left: 4px solid transparent;
+      transition: border-color 0.2s, transform 0.2s;
+      cursor: pointer;
+      animation: fadeIn 0.3s ease both;
+    }
+
+    .history-item:hover {
+      border-left-color: var(--primary-light);
+      transform: translateX(4px);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .item-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .question-text {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .item-date {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .answer-preview {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Expanded answer */
+    .answer-full {
+      display: none;
+      margin-top: 14px;
+      padding: 16px 18px;
+      background: var(--bg);
+      border-radius: 10px;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.8;
+      white-space: pre-wrap;
+      border: 1px solid var(--border);
+    }
+
+    .history-item.expanded .answer-preview { display: none; }
+    .history-item.expanded .answer-full { display: block; }
+
+    .expand-hint {
+      font-size: 12px;
+      color: var(--primary-light);
+      margin-top: 10px;
+      font-weight: 500;
+    }
+
+    /* ── Empty / Loading ── */
+    .empty-state {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 60px 40px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+
+    .empty-state h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .empty-state p { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+
+    .go-btn {
+      padding: 11px 24px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: background 0.2s;
+    }
+
+    .go-btn:hover { background: #245c43; }
+
+    .loading {
+      text-align: center;
+      padding: 60px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .dot-flashing {
+      display: inline-flex;
+      gap: 5px;
+      margin-left: 6px;
+    }
+
+    .dot-flashing span {
+      width: 6px;
+      height: 6px;
+      background: var(--primary-light);
+      border-radius: 50%;
+      animation: dotBounce 1.2s infinite;
+    }
+
+    .dot-flashing span:nth-child(2) { animation-delay: 0.2s; }
+    .dot-flashing span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes dotBounce {
+      0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+      40% { transform: scale(1.2); opacity: 1; }
+    }
+
+    /* stagger animation for list items */
+    .history-item:nth-child(1)  { animation-delay: 0.05s; }
+    .history-item:nth-child(2)  { animation-delay: 0.10s; }
+    .history-item:nth-child(3)  { animation-delay: 0.15s; }
+    .history-item:nth-child(4)  { animation-delay: 0.20s; }
+    .history-item:nth-child(5)  { animation-delay: 0.25s; }
+    .history-item:nth-child(6)  { animation-delay: 0.30s; }
+    .history-item:nth-child(7)  { animation-delay: 0.35s; }
+    .history-item:nth-child(8)  { animation-delay: 0.40s; }
+    .history-item:nth-child(9)  { animation-delay: 0.45s; }
+    .history-item:nth-child(10) { animation-delay: 0.50s; }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav>
+  <a href="dashboard.html" class="brand">📚 StudyAI</a>
+  <div class="nav-links">
+    <a href="dashboard.html" class="nav-link">Dashboard</a>
+<a href="ask.html" class="nav-link">Ask AI</a>
+<a href="history.html" class="nav-link">History</a>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</nav>
+
+<main>
+
+  <div class="page-header">
+    <div>
+      <h1>Query History</h1>
+      <p>Your last 20 questions and AI answers.</p>
+    </div>
+    <span class="badge" id="countBadge">Loading...</span>
+  </div>
+
+  <div class="history-list" id="historyList">
+    <div class="loading">
+      Loading your history
+      <div class="dot-flashing"><span></span><span></span><span></span></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  // ============================================================
+  const API = "http://localhost:8000";
+  // ============================================================
+
+  function getToken() {
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = 'index.html';
+    return token;
+  }
+
+  function logout() {
+    localStorage.removeItem('token');
+    window.location.href = 'index.html';
+  }
+
+  // Format date nicely
+  function formatDate(dateStr) {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('en-IN', {
+      day: 'numeric', month: 'short', year: 'numeric'
+    }) + ' · ' + date.toLocaleTimeString('en-IN', {
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  // Toggle expand/collapse on click
+  function toggleItem(el) {
+    el.classList.toggle('expanded');
+    const hint = el.querySelector('.expand-hint');
+    hint.textContent = el.classList.contains('expanded') ? 'Click to collapse ▲' : 'Click to read full answer ▼';
+  }
+
+  // ============================================================
+  // LOAD HISTORY — GET /query/history
+  // ============================================================
+  async function loadHistory() {
+    const list = document.getElementById('historyList');
+    const badge = document.getElementById('countBadge');
+
+    try {
+      const res = await fetch(`${API}/query/history`, {
+        headers: { 'Authorization': `Bearer ${getToken()}` }
+      });
+
+      const records = await res.json();
+
+      // Update badge
+      badge.textContent = `${records.length} question${records.length !== 1 ? 's' : ''}`;
+
+      if (!records.length) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">💬</div>
+            <h3>No questions yet</h3>
+            <p>You haven't asked anything yet. Start by asking a question from your notes!</p>
+            <a href="ask.html" class="go-btn">Ask a Question →</a>
+          </div>`;
+        return;
+      }
+
+      // Render each history item
+      list.innerHTML = records.map((r, i) => `
+        <div class="history-item" onclick="toggleItem(this)">
+          <div class="item-header">
+            <div class="question-text">💬 ${escapeHtml(r.question)}</div>
+            <div class="item-date">${formatDate(r.asked_at)}</div>
+          </div>
+          <div class="answer-preview">${escapeHtml(r.answer)}</div>
+          <div class="answer-full">${escapeHtml(r.answer)}</div>
+          <div class="expand-hint">Click to read full answer ▼</div>
+        </div>
+      `).join('');
+
+    } catch (err) {
+      badge.textContent = 'Error';
+      list.innerHTML = `
+        <div class="empty-state">
+          <div class="icon">⚠️</div>
+          <h3>Failed to load history</h3>
+          <p>${err.message}</p>
+        </div>`;
+    }
+  }
+
+  // Prevent XSS — escape HTML special characters
+  function escapeHtml(text) {
+    return text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // Load on page start
+  getToken();
+  loadHistory();
+</script>
+
+</body>
+</html>
