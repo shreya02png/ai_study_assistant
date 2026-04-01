@@ -214,14 +214,24 @@ http://localhost:8000/docs
 
 ## 📸 Screenshots
 
-> Add screenshots of your running project here after deployment.
+### 🔐 Login Page
+![Login](screenshots/login.png)
+
+### 📤 Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### 💬 Ask AI
+![Ask AI](screenshots/ask.png)
+
+### 🕓 History
+![History](screenshots/history.png)
 
 ---
 
 ## 🙋 Author
 
 **Shreya Suman**
-Final Year Project — 2025
+Year — 2025
 
 ---
 
