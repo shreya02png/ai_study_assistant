@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-
+from fastapi.responses import RedirectResponse
 
 from routers import auth, files, query
 
@@ -26,8 +26,8 @@ app.include_router(files.router, prefix="/files", tags=["File Upload"])
 app.include_router(query.router, prefix="/query", tags=["AI Query"])
 
 # Serve frontend folder as static files
-app.mount("/frontend", StaticFiles(directory="frontend"), name="frontend")
+app.mount("/frontend", StaticFiles(directory="frontend", html=True), name="frontend")
 
 @app.get("/")
 def root():
-    return {"message": "AI Study Assistant is running!"}
+    return RedirectResponse(url="/frontend/index.html")
