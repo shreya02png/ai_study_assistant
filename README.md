@@ -183,8 +183,8 @@ http://localhost:8000/frontend/index.html
 
 | Method | Endpoint | Description | Auth |
 |--------|----------|-------------|------|
-| POST | `/auth/signup` | Register new user | ✅ |
-| POST | `/auth/login` | Login, get JWT token | ✅ |
+| POST | `/auth/signup` | Register new user | ❌ |
+| POST | `/auth/login` | Login, get JWT token | ❌ |
 | POST | `/files/upload` | Upload PDF or .txt | ✅ |
 | GET | `/files/my-files` | List uploaded files | ✅ |
 | DELETE | `/files/delete/{file_id}` | Delete a file | ✅ |
